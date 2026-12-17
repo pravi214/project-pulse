@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Project Pulse</title>
+<style>
+  :root { --bg: #ffffff; --text: #1a1a1a; --box: #f2f2f2; --line: #bbbbbb; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #1b1b1b; --text: #eeeeee; --box: #2a2a2a; --line: #555555; }
+  }
+  body { font-family: system-ui, sans-serif; background: var(--bg); color: var(--text);
+         max-width: 720px; margin: 2rem auto; padding: 0 1rem; }
+  input { width: 100%; box-sizing: border-box; padding: .6rem; margin: .3rem 0;
+          background: var(--box); color: var(--text); border: 1px solid var(--line); border-radius: 6px; }
+  button { padding: .5rem 1rem; margin: .3rem .5rem .3rem 0; cursor: pointer; }
+  h3 { margin-bottom: .3rem; }
+  pre { white-space: pre-wrap; background: var(--box); padding: 1rem; border-radius: 6px; margin: 0; }
+</style>
+</head>
+<body>
+  <h2>Project Pulse</h2>
+  <input id="key" type="password" placeholder="App password">
+  <input id="q" placeholder="Ask about the project, then press Enter">
+  <button id="askBtn">Ask</button>
+  <button id="syncBtn">Sync issues now</button>
+
+  <h3>Answer</h3>
+  <pre id="answer"></pre>
+  <h3>Steps the agent took</h3>
+  <pre id="steps"></pre>
+
+<script>
+  const $ = (id) => document.getElementById(id);
+  const session = crypto.randomUUID(); // a new chat session each time the page loads
+  $("key").value = sessionStorage.getItem("appKey") || "";
+
+  async function call(path, body) {
+    sessionStorage.setItem("appKey", $("key").value);
+    const res = await fetch(path, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "X-APP-KEY": $("key").value },
+      body: body ? JSON.stringify(body) : undefined
+    });
+    if (!res.ok) {
+      throw new Error("Error " + res.status + (res.status === 401 ? " (wrong app password)" : ""));
+    }
+    return res;
+  }
+
+  async function ask() {
+    $("answer").textContent = "Thinking...";
+    $("steps").textContent = "";
+    try {
+      const res = await call("/api/chat", { sessionId: session, message: $("q").value });
+      const data = await res.json();
+      $("answer").textContent = data.answer;
+      $("steps").textContent = data.trace.length ? data.trace.join("\n") : "(no tools used)";
+    } catch (e) {
+      $("answer").textContent = e.message;
+    }
+  }
+
+  async function sync() {
+    $("answer").textContent = "Syncing...";
+    try {
+      const res = await call("/api/sync");
+      $("answer").textContent = await res.text();
+    } catch (e) {
+      $("answer").textContent = e.message;
+    }
+  }
+
+  $("askBtn").addEventListener("click", ask);
+  $("syncBtn").addEventListener("click", sync);
+  $("q").addEventListener("keydown", (e) => { if (e.key === "Enter") ask(); });
+</script>
+</body>
+</html>
