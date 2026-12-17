@@ -1,0 +1,20 @@
+Why can't we start payment testing?;4
+What is the main goal for December?;1
+Which payment methods must checkout support?;2
+Is anything wrong with the checkout on poor internet?;6
+What is blocking order tracking?;7
+Why does the test server keep restarting?;8
+What happened to the login deadline?;9
+Is the shopping cart finished?;11
+Which database work is complete?;12
+Can new customers register yet?;13
+Do we run automated tests on each push?;14
+When is login due now?;15
+What depends on payment working?;16
+How can customers look for products?;17
+Which page will explain refunds?;18
+Which feature was postponed to protect the launch date?;19
+What is the risk if one developer is away?;20
+What will customers see about where their order is?;3
+How many test orders must pass without failed payments?;5
+Is the product list page done?;10
